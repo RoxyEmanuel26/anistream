@@ -1,65 +1,144 @@
-import Image from "next/image";
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { getHomeMetadata } from '@/lib/seo';
+import { buildItemListSchema } from '@/lib/schema';
+import { getTrending, getRecentEpisodes } from '@/lib/api';
+import { AnimeGrid } from '@/components/anime/anime-grid';
+import { HeroSection } from '@/components/home/hero-section';
+import { SectionHeader } from '@/components/ui/section-header';
+import { AnimeGridSkeleton } from '@/components/anime/anime-grid-skeleton';
+import { AdSlot } from '@/components/ads/ad-slot';
 
-export default function Home() {
+// ISR: revalidate homepage every 10 minutes
+export const revalidate = 600;
+
+export function generateMetadata(): Metadata {
+  return getHomeMetadata();
+}
+
+export default async function HomePage() {
+  // Fetch both sections in parallel
+  const [trending, recent] = await Promise.allSettled([
+    getTrending(1),
+    getRecentEpisodes(1),
+  ]);
+
+  const trendingAnime = trending.status === 'fulfilled' ? trending.value : [];
+  const recentAnime = recent.status === 'fulfilled' ? recent.value : [];
+
+  // JSON-LD: ItemList for trending section
+  const trendingSchema = buildItemListSchema(
+    trendingAnime,
+    'Anime Trending Sekarang',
+    '/',
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      {/* JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(trendingSchema) }}
+      />
+
+      {/* Hero — top 5 trending anime as featured */}
+      {trendingAnime.length > 0 && (
+        <HeroSection featuredAnime={trendingAnime.slice(0, 5)} />
+      )}
+
+      <div className="container mx-auto px-4 py-8 space-y-12">
+
+        {/* Ad Slot — above the fold, after hero, non-intrusive */}
+        <AdSlot placement="home-top" className="my-4" />
+
+        {/* Trending Section */}
+        <section aria-labelledby="trending-heading">
+          <SectionHeader
+            id="trending-heading"
+            title="🔥 Trending Sekarang"
+            href="/top?filter=airing"
+            linkText="Lihat Semua"
+          />
+          <Suspense fallback={<AnimeGridSkeleton count={12} />}>
+            <AnimeGrid anime={trendingAnime} />
+          </Suspense>
+        </section>
+
+        {/* Ad Slot — between sections */}
+        <AdSlot placement="home-mid" className="my-2" />
+
+        {/* Recent Episodes Section */}
+        <section aria-labelledby="recent-heading">
+          <SectionHeader
+            id="recent-heading"
+            title="🆕 Episode Terbaru"
+            href="/schedule"
+            linkText="Jadwal Lengkap"
+          />
+          <Suspense fallback={<AnimeGridSkeleton count={12} />}>
+            <AnimeGrid anime={recentAnime} showEpisode />
+          </Suspense>
+        </section>
+
+        {/* Internal linking section — genre hubs */}
+        <section aria-labelledby="genre-nav-heading" className="py-4">
+          <SectionHeader id="genre-nav-heading" title="Browse by Genre" />
+          <GenreNavigationGrid />
+        </section>
+
+        {/* SEO content block — editorial context */}
+        <section className="prose prose-invert max-w-none py-4">
+          <h2 className="text-xl font-semibold text-gray-100">
+            Nonton Anime Sub Indo di {process.env.NEXT_PUBLIC_SITE_NAME || 'AniStream'}
+          </h2>
+          <p className="text-gray-400 text-sm leading-relaxed">
+            Temukan ribuan judul anime dengan subtitle Indonesia berkualitas tinggi.
+            Dari anime action, romance, fantasy, hingga slice of life — semua tersedia lengkap
+            dan gratis. Update otomatis setiap hari mengikuti jadwal tayang Jepang.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          <p className="text-gray-400 text-sm leading-relaxed">
+            Nikmati pengalaman menonton tanpa gangguan: tampilan bersih, loading cepat,
+            pilihan server multiple, dan kompatibel di semua perangkat.
+          </p>
+        </section>
+
+      </div>
+    </>
+  );
+}
+
+// ─── Genre Navigation Grid ────────────────────────────────
+
+function GenreNavigationGrid() {
+  const popularGenres = [
+    { name: 'Action', slug: 'action', emoji: '⚔️' },
+    { name: 'Romance', slug: 'romance', emoji: '💕' },
+    { name: 'Comedy', slug: 'comedy', emoji: '😂' },
+    { name: 'Fantasy', slug: 'fantasy', emoji: '🔮' },
+    { name: 'Supernatural', slug: 'supernatural', emoji: '👻' },
+    { name: 'Sci-Fi', slug: 'sci-fi', emoji: '🚀' },
+    { name: 'Drama', slug: 'drama', emoji: '🎭' },
+    { name: 'Sports', slug: 'sports', emoji: '⚽' },
+    { name: 'Horror', slug: 'horror', emoji: '😱' },
+    { name: 'Mystery', slug: 'mystery', emoji: '🔍' },
+    { name: 'Slice of Life', slug: 'slice-of-life', emoji: '🌸' },
+    { name: 'Mecha', slug: 'mecha', emoji: '🤖' },
+  ];
+
+  return (
+    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+      {popularGenres.map((genre) => (
+        <a
+          key={genre.slug}
+          href={`/genre/${genre.slug}`}
+          className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-gray-600 transition-all duration-200 text-center group"
+        >
+          <span className="text-2xl">{genre.emoji}</span>
+          <span className="text-xs text-gray-400 group-hover:text-white transition-colors font-medium">
+            {genre.name}
+          </span>
+        </a>
+      ))}
     </div>
   );
 }

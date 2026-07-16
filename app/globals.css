@@ -1,26 +1,196 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ──────────────────────────────────────────────────────────
+   Design System — AniStream
+   Dark-first theme optimized for anime streaming UX.
+   ────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Primary color — vibrant violet/indigo */
+  --color-primary: oklch(0.65 0.2 270);
+  --color-primary-foreground: oklch(1 0 0);
+
+  /* Surface colors */
+  --color-background: oklch(0.09 0.005 260);
+  --color-foreground: oklch(0.95 0.005 260);
+
+  /* Card / elevated surfaces */
+  --color-card: oklch(0.13 0.005 260);
+  --color-card-foreground: oklch(0.9 0.005 260);
+
+  /* Secondary — muted tones */
+  --color-secondary: oklch(0.18 0.005 260);
+  --color-secondary-foreground: oklch(0.75 0.005 260);
+
+  /* Muted — very subtle background */
+  --color-muted: oklch(0.15 0.005 260);
+  --color-muted-foreground: oklch(0.55 0.005 260);
+
+  /* Accent — subtle highlight */
+  --color-accent: oklch(0.22 0.02 270);
+  --color-accent-foreground: oklch(0.9 0.005 260);
+
+  /* Borders */
+  --color-border: oklch(0.22 0.005 260);
+  --color-input: oklch(0.22 0.005 260);
+  --color-ring: oklch(0.65 0.2 270);
+
+  /* Status colors */
+  --color-success: oklch(0.7 0.17 155);
+  --color-warning: oklch(0.78 0.18 75);
+  --color-error: oklch(0.65 0.2 25);
+
+  /* Typography */
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+
+  /* Border radius */
+  --radius: 0.75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ──────────────────────────────────────────────────────────
+   Base Styles
+   ────────────────────────────────────────────────────────── */
+
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: oklch(0.09 0.005 260);
+  color: oklch(0.95 0.005 260);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Better focus styles for accessibility */
+:focus-visible {
+  outline: 2px solid oklch(0.65 0.2 270);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ──────────────────────────────────────────────────────────
+   Scrollbar Styling (dark theme)
+   ────────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: oklch(0.09 0.005 260);
+}
+
+::-webkit-scrollbar-thumb {
+  background: oklch(0.25 0.005 260);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.35 0.005 260);
+}
+
+/* ──────────────────────────────────────────────────────────
+   Animations
+   ────────────────────────────────────────────────────────── */
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+/* Enhanced skeleton shimmer */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    oklch(0.18 0.005 260) 25%,
+    oklch(0.22 0.005 260) 50%,
+    oklch(0.18 0.005 260) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ──────────────────────────────────────────────────────────
+   Typography
+   ────────────────────────────────────────────────────────── */
+
+.prose-invert {
+  --tw-prose-body: oklch(0.7 0.005 260);
+  --tw-prose-headings: oklch(0.95 0.005 260);
+  --tw-prose-links: oklch(0.65 0.2 270);
+}
+
+/* ──────────────────────────────────────────────────────────
+   Utility Classes
+   ────────────────────────────────────────────────────────── */
+
+.container {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Primary color utility */
+.text-primary {
+  color: oklch(0.65 0.2 270);
+}
+
+.bg-primary {
+  background-color: oklch(0.65 0.2 270);
+}
+
+.hover\:bg-primary:hover {
+  background-color: oklch(0.65 0.2 270);
+}
+
+.border-primary {
+  border-color: oklch(0.65 0.2 270);
+}
+
+.hover\:border-primary:hover {
+  border-color: oklch(0.65 0.2 270);
+}
+
+/* ──────────────────────────────────────────────────────────
+   No-script fallback
+   ────────────────────────────────────────────────────────── */
+
+noscript {
+  display: block;
+  padding: 1rem;
+  background: oklch(0.18 0.08 25);
+  color: oklch(0.9 0 0);
+  text-align: center;
+  font-size: 0.875rem;
 }
